@@ -1,0 +1,24 @@
+pragma language_version >= 0.16 && <= 0.17;
+
+import CompactStandardLibrary;
+
+export struct Content {
+  title: Opaque<"string">,
+  trailerAddress: Opaque<"string">,
+  owner: ZswapCoinPublicKey
+};
+
+export ledger content: Content;
+
+constructor(newTitle: Opaque<"string">, newTrailerAddress:Opaque<"string">, newContentAddress:Opaque<"string">) {
+  const newContent = Content {
+    title : newTitle,
+    trailerAddress : newTrailerAddress,
+    owner : ownPublicKey()
+  };
+  content = disclose(newContent);
+}
+
+export circuit publicKey(sk: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "bboard:pk:"), sk]);
+}

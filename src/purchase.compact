@@ -1,0 +1,27 @@
+pragma language_version >= 0.16 && <= 0.17;
+
+import CompactStandardLibrary;
+
+export ledger minAge: Uint<64>;
+
+export ledger postContractAddress: ContractAddress;
+
+export ledger encryptionPublicKey: Opaque<"string">;
+
+export ledger cipherText: Opaque<"string">;
+
+constructor(newContractAddress: ContractAddress, newEncryptionPublicKey: Opaque<"string">) {
+  assert (userAge() > 18, "Too Young");
+  postContractAddress = disclose(newContractAddress);
+  encryptionPublicKey = disclose(newEncryptionPublicKey);
+}
+
+witness userAge(): Uint<64>;
+
+export circuit publicKey(sk: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "bboard:pk:"), sk]);
+}
+
+export circuit encryptData (newCipherText: Opaque<"string">): [] {
+  cipherText = disclose(newCipherText);
+}
